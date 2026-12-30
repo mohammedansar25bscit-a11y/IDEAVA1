@@ -1,0 +1,43 @@
+# IDEAVA
+
+A clean, modular, and scalable web application built with **React**, **TypeScript**, and **Vite**.
+
+## Project Structure
+
+```text
+IDEAVA1/
+├── docs/                 # Architecture notes and phase documentation
+├── public/               # Static public assets
+├── src/
+│   ├── components/
+│   │   ├── layout/       # Shell layout components (header, main, footer)
+│   │   └── ui/           # Reusable UI primitives
+│   ├── config/           # Centralized app metadata and environment settings
+│   ├── constants/        # Route definitions and shared constants
+│   ├── hooks/            # Reusable React hooks
+│   ├── pages/            # Route-level page components
+│   ├── services/         # Storage, API, and external integrations
+│   ├── styles/           # Global styles and design tokens
+│   ├── types/            # Shared TypeScript interfaces and types
+│   ├── utils/            # Pure helper utilities
+│   ├── App.tsx           # Root application component
+│   └── main.tsx          # Application entry point
+├── index.html
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```
+
+## Scripts
+
+```bash
+npm install      # Install dependencies
+npm run dev      # Start local dev server
+npm run typecheck # Run TypeScript type checks
+npm run build    # Type-check and build for production
+npm run preview  # Preview the production bundle
+```
+
+## Development Phases
+
+- **Phase 01:** Project initialization with clean, scalable folder structure.
