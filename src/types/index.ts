@@ -14,6 +14,18 @@ export interface AuthUser {
   name: string;
   email: string;
   role: 'member' | 'admin';
+  avatarDataUrl?: string;
+}
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  roleTitle: string;
+  bio: string;
+  location: string;
+  website: string;
+  avatarDataUrl?: string;
+  updatedAt: number;
 }
 
 export interface AuthSession {

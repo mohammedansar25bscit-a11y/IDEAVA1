@@ -177,6 +177,21 @@ export function signOut(): void {
   }
 }
 
+export function updateActiveSessionUser(patch: Partial<Pick<AuthUser, 'name' | 'avatarDataUrl'>>): AuthSession | null {
+  const active = loadActiveSession();
+  if (!active) return null;
+
+  const updated: AuthSession = {
+    ...active,
+    user: {
+      ...active.user,
+      ...patch,
+    },
+  };
+  saveSession(updated);
+  return updated;
+}
+
 function readRegisteredAccounts(): StoredAccount[] {
   try {
     const raw = window.localStorage.getItem(USERS_KEY);

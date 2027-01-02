@@ -6,10 +6,12 @@ import {
   resetPassword,
   signIn,
   signOut,
+  updateActiveSessionUser,
 } from '@/services';
 import type {
   AuthResult,
   AuthSession,
+  AuthUser,
   LoginCredentials,
   PasswordResetRequestResult,
   RegisterInput,
@@ -45,6 +47,13 @@ export function useAuth() {
     []
   );
 
+  const updateUser = useCallback((patch: Partial<Pick<AuthUser, 'name' | 'avatarDataUrl'>>) => {
+    const updated = updateActiveSessionUser(patch);
+    if (updated) {
+      setSession(updated);
+    }
+  }, []);
+
   const logout = useCallback(() => {
     signOut();
     setSession(null);
@@ -58,6 +67,7 @@ export function useAuth() {
     register,
     requestReset,
     confirmReset,
+    updateUser,
     logout,
   };
 }

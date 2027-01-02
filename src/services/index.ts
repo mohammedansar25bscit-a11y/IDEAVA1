@@ -7,6 +7,7 @@ export {
   resetPassword,
   signIn,
   signOut,
+  updateActiveSessionUser,
   validatePasswordStrength,
 } from './auth';
 export {
@@ -17,3 +18,9 @@ export {
   getVelocitySeries,
   loadActivities,
 } from './dashboard';
+export {
+  loadUserProfile,
+  readAvatarAsDataUrl,
+  saveUserProfile,
+  validateAvatarFile,
+} from './profile';
