@@ -146,6 +146,24 @@ export interface CreateIdeaInput {
   tags: string[];
 }
 
+export type IdeaSortOption = 'relevance' | 'newest' | 'votes';
+
+export interface IdeaFilterState {
+  query: string;
+  category: 'all' | IdeaCategory;
+  stage: 'all' | IdeaStage;
+  tag: string | null;
+  authorOnly: boolean;
+  minVotes: number;
+  sortBy: IdeaSortOption;
+}
+
+export interface ScoredIdea {
+  idea: CommunityIdea;
+  score: number;
+  matchedFields: Array<'title' | 'tag' | 'category' | 'author' | 'summary'>;
+}
+
 export interface CategoryDefinition {
   id: IdeaCategory;
   name: string;

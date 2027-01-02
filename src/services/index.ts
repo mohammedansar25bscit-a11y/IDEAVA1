@@ -25,10 +25,13 @@ export {
   validateAvatarFile,
 } from './profile';
 export {
+  collectPopularTags,
   countIdeasByCategory,
   deleteCommunityIdea,
   loadCommunityIdeas,
   parseIdeaTags,
+  parseSmartQuery,
   publishCommunityIdea,
+  smartFilterIdeas,
   toggleIdeaUpvote,
 } from './ideas';
