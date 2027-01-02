@@ -1,5 +1,6 @@
 export { HomePage } from './HomePage';
 export { DashboardPage } from './DashboardPage';
+export { ProjectsPage } from './ProjectsPage';
 export { IdeasPage } from './IdeasPage';
 export { CategoriesPage } from './CategoriesPage';
 export { ProfilePage } from './ProfilePage';
