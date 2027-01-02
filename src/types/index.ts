@@ -120,3 +120,28 @@ export interface ActivityItem {
   actor: string;
   timestamp: number;
 }
+
+export type IdeaCategory = 'product' | 'ai' | 'design' | 'engineering' | 'social';
+export type IdeaStage = 'Concept' | 'Prototype' | 'In Review';
+
+export interface CommunityIdea {
+  id: string;
+  title: string;
+  summary: string;
+  category: IdeaCategory;
+  stage: IdeaStage;
+  tags: string[];
+  authorName: string;
+  authorEmail: string;
+  upvotes: number;
+  upvotedBy: string[];
+  createdAt: number;
+}
+
+export interface CreateIdeaInput {
+  title: string;
+  summary: string;
+  category: IdeaCategory;
+  stage: IdeaStage;
+  tags: string[];
+}
