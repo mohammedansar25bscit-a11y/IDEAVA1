@@ -9,3 +9,11 @@ export {
   signOut,
   validatePasswordStrength,
 } from './auth';
+export {
+  PROJECT_PROGRESS_ITEMS,
+  addActivity,
+  formatRelativeTime,
+  getDashboardStats,
+  getVelocitySeries,
+  loadActivities,
+} from './dashboard';

@@ -71,3 +71,40 @@ export interface AuthResult {
   fieldErrors?: Partial<Record<'name' | 'email' | 'password' | 'confirmPassword' | 'code', string>>;
   lockedUntil?: number;
 }
+
+export type DashboardTimeframe = '7d' | '30d' | '90d';
+export type ActivityCategory = 'project' | 'idea' | 'design' | 'security';
+
+export interface ProjectStat {
+  id: string;
+  label: string;
+  value: string;
+  delta: string;
+  positive: boolean;
+  iconLabel: string;
+  accent: 'indigo' | 'cyan' | 'violet' | 'emerald' | 'rose' | 'amber';
+}
+
+export interface VelocityPoint {
+  label: string;
+  ideas: number;
+  completed: number;
+}
+
+export interface ProjectProgress {
+  id: string;
+  name: string;
+  owner: string;
+  progress: number;
+  status: 'On Track' | 'At Risk' | 'Completed';
+  accent: 'indigo' | 'cyan' | 'rose' | 'emerald' | 'amber';
+}
+
+export interface ActivityItem {
+  id: string;
+  title: string;
+  detail: string;
+  category: ActivityCategory;
+  actor: string;
+  timestamp: number;
+}
