@@ -1,15 +1,24 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   addActivity,
+  collectPopularTags,
   deleteCommunityIdea,
   formatRelativeTime,
   loadActivities,
   loadCommunityIdeas,
   parseIdeaTags,
+  parseSmartQuery,
   publishCommunityIdea,
+  smartFilterIdeas,
   toggleIdeaUpvote,
 } from '@/services';
-import type { AuthUser, CommunityIdea, IdeaCategory, IdeaStage } from '@/types';
+import type {
+  AuthUser,
+  CommunityIdea,
+  IdeaCategory,
+  IdeaSortOption,
+  IdeaStage,
+} from '@/types';
 
 interface IdeasPageProps {
   user: AuthUser;
@@ -35,6 +44,27 @@ const CATEGORY_CLASS: Record<IdeaCategory, string> = {
   social: 'act-badge--emerald',
 };
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function renderHighlighted(text: string, tokens: string[]): ReactNode {
+  if (tokens.length === 0) return text;
+  const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = text.split(pattern);
+
+  return parts.map((part, index) => {
+    const isMatch = tokens.some((token) => part.toLowerCase() === token.toLowerCase());
+    return isMatch ? (
+      <mark key={`${part}-${index}`} className="search-mark">
+        {part}
+      </mark>
+    ) : (
+      part
+    );
+  });
+}
+
 export function IdeasPage({ user }: IdeasPageProps) {
   const [ideas, setIdeas] = useState<CommunityIdea[]>(() => loadCommunityIdeas());
   const [title, setTitle] = useState('');
@@ -46,28 +76,55 @@ export function IdeasPage({ user }: IdeasPageProps) {
   const [publishedBanner, setPublishedBanner] = useState<string | null>(null);
 
   const [filterCategory, setFilterCategory] = useState<'all' | IdeaCategory>('all');
+  const [filterStage, setFilterStage] = useState<'all' | IdeaStage>('all');
+  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [authorOnly, setAuthorOnly] = useState(false);
+  const [minVotes, setMinVotes] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'newest' | 'votes'>('newest');
+  const [sortBy, setSortBy] = useState<IdeaSortOption>('relevance');
 
   const previewTags = useMemo(() => parseIdeaTags(rawTags), [rawTags]);
+  const popularTags = useMemo(() => collectPopularTags(ideas, 8), [ideas]);
+  const highlightTokens = useMemo(
+    () => parseSmartQuery(searchQuery).plainTokens,
+    [searchQuery]
+  );
 
-  const visibleIdeas = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const filtered = ideas.filter((idea) => {
-      if (filterCategory !== 'all' && idea.category !== filterCategory) return false;
-      if (!query) return true;
-      return (
-        idea.title.toLowerCase().includes(query) ||
-        idea.summary.toLowerCase().includes(query) ||
-        idea.authorName.toLowerCase().includes(query) ||
-        idea.tags.some((tag) => tag.includes(query))
-      );
-    });
+  const results = useMemo(
+    () =>
+      smartFilterIdeas(
+        ideas,
+        {
+          query: searchQuery,
+          category: filterCategory,
+          stage: filterStage,
+          tag: activeTag,
+          authorOnly,
+          minVotes,
+          sortBy,
+        },
+        user.email
+      ),
+    [ideas, searchQuery, filterCategory, filterStage, activeTag, authorOnly, minVotes, sortBy, user.email]
+  );
 
-    return [...filtered].sort((a, b) =>
-      sortBy === 'votes' ? b.upvotes - a.upvotes : b.createdAt - a.createdAt
-    );
-  }, [ideas, filterCategory, searchQuery, sortBy]);
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    filterCategory !== 'all' ||
+    filterStage !== 'all' ||
+    activeTag !== null ||
+    authorOnly ||
+    minVotes > 0;
+
+  function clearFilters() {
+    setSearchQuery('');
+    setFilterCategory('all');
+    setFilterStage('all');
+    setActiveTag(null);
+    setAuthorOnly(false);
+    setMinVotes(0);
+    setSortBy('relevance');
+  }
 
   function handlePublish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,16 +177,19 @@ export function IdeasPage({ user }: IdeasPageProps) {
     <section className="ideas-page">
       <div className="dash-header">
         <div>
-          <span className="hero-eyebrow">Community Lab · Phase 11</span>
+          <span className="hero-eyebrow">Smart Discovery · Phase 14</span>
           <h1 className="dash-title">
-            Publish Your <span className="text-gradient">Next Big Idea</span>
+            Find &amp; Share <span className="text-gradient">Community Ideas</span>
           </h1>
           <p className="dash-subtitle">
-            Share project concepts with the community, tag skills, and upvote favorites.
+            Use smart relevance search, <code className="mono-label">#tag</code> or{' '}
+            <code className="mono-label">author:name</code> queries, and multi-facet filters.
           </p>
         </div>
 
-        <span className="app-badge">{ideas.length} ideas published</span>
+        <span className="app-badge">
+          {results.length} / {ideas.length} matching
+        </span>
       </div>
 
       <div className="ideas-layout">
@@ -259,53 +319,138 @@ export function IdeasPage({ user }: IdeasPageProps) {
         </form>
 
         <div className="ideas-feed-col">
-          <div className="ideas-toolbar glass-panel">
-            <input
-              type="search"
-              className="field-input ideas-search"
-              placeholder="Search ideas, tags, or authors..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search community ideas"
-            />
-            <select
-              className="field-input ideas-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'newest' | 'votes')}
-              aria-label="Sort ideas"
-            >
-              <option value="newest">Newest</option>
-              <option value="votes">Most Upvoted</option>
-            </select>
-          </div>
+          <div className="smart-filter-panel glass-panel">
+            <div className="smart-search-row">
+              <div className="smart-search-wrap">
+                <input
+                  type="search"
+                  className="field-input ideas-search"
+                  placeholder="Smart search... try #canvas or author:maya"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Smart search community ideas"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search query"
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
 
-          <div className="filter-pills" role="group" aria-label="Filter ideas by category">
-            <button
-              type="button"
-              className={`filter-pill${filterCategory === 'all' ? ' filter-pill--active' : ''}`}
-              onClick={() => setFilterCategory('all')}
-            >
-              All
-            </button>
-            {IDEA_CATEGORIES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`filter-pill${filterCategory === item.id ? ' filter-pill--active' : ''}`}
-                onClick={() => setFilterCategory(item.id)}
+              <select
+                className="field-input ideas-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as IdeaSortOption)}
+                aria-label="Sort ideas"
               >
-                {item.label}
+                <option value="relevance">Smart Match</option>
+                <option value="newest">Newest</option>
+                <option value="votes">Most Upvoted</option>
+              </select>
+            </div>
+
+            <div className="facet-row">
+              <select
+                className="field-input facet-select"
+                value={filterStage}
+                onChange={(e) => setFilterStage(e.target.value as 'all' | IdeaStage)}
+                aria-label="Filter by stage"
+              >
+                <option value="all">All Stages</option>
+                {IDEA_STAGES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="field-input facet-select"
+                value={minVotes}
+                onChange={(e) => setMinVotes(Number(e.target.value))}
+                aria-label="Minimum upvotes"
+              >
+                <option value={0}>Any Votes</option>
+                <option value={5}>5+ Votes</option>
+                <option value={10}>10+ Votes</option>
+                <option value={15}>15+ Votes</option>
+              </select>
+
+              <button
+                type="button"
+                className={`filter-pill${authorOnly ? ' filter-pill--active' : ''}`}
+                onClick={() => setAuthorOnly((prev) => !prev)}
+                aria-pressed={authorOnly}
+              >
+                My Ideas
               </button>
-            ))}
+
+              {hasActiveFilters ? (
+                <button type="button" className="auth-link facet-clear-link" onClick={clearFilters}>
+                  Clear All
+                </button>
+              ) : null}
+            </div>
+
+            <div className="filter-pills" role="group" aria-label="Filter ideas by category">
+              <button
+                type="button"
+                className={`filter-pill${filterCategory === 'all' ? ' filter-pill--active' : ''}`}
+                onClick={() => setFilterCategory('all')}
+              >
+                All
+              </button>
+              {IDEA_CATEGORIES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`filter-pill${filterCategory === item.id ? ' filter-pill--active' : ''}`}
+                  onClick={() => setFilterCategory(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {popularTags.length > 0 ? (
+              <div className="popular-tags-row" role="group" aria-label="Popular tags">
+                <span className="popular-tags-label mono-label">Tags:</span>
+                {popularTags.map(({ tag, count }) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={`idea-tag idea-tag-btn mono-label${
+                      activeTag === tag ? ' idea-tag-btn--active' : ''
+                    }`}
+                    onClick={() => setActiveTag((prev) => (prev === tag ? null : tag))}
+                    aria-pressed={activeTag === tag}
+                  >
+                    #{tag} ({count})
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="ideas-list">
-            {visibleIdeas.length === 0 ? (
+            {results.length === 0 ? (
               <div className="idea-card glass-panel idea-empty">
-                No matching ideas yet. Try clearing your filter or publish the first one!
+                No matching ideas found.{' '}
+                {hasActiveFilters ? (
+                  <button type="button" className="auth-link" onClick={clearFilters}>
+                    Clear filters
+                  </button>
+                ) : (
+                  'Publish the first one!'
+                )}
               </div>
             ) : (
-              visibleIdeas.map((idea) => {
+              results.map(({ idea, matchedFields }) => {
                 const hasVoted = idea.upvotedBy.includes(user.email);
                 const isOwner = idea.authorEmail === user.email;
 
@@ -317,6 +462,11 @@ export function IdeasPage({ user }: IdeasPageProps) {
                           {idea.category}
                         </span>
                         <span className="card-tag">{idea.stage}</span>
+                        {matchedFields.length > 0 ? (
+                          <span className="match-pill mono-label">
+                            Match: {matchedFields.join(', ')}
+                          </span>
+                        ) : null}
                       </div>
 
                       <button
@@ -330,15 +480,26 @@ export function IdeasPage({ user }: IdeasPageProps) {
                       </button>
                     </div>
 
-                    <h3 className="idea-card-title">{idea.title}</h3>
-                    <p className="idea-card-summary">{idea.summary}</p>
+                    <h3 className="idea-card-title">
+                      {renderHighlighted(idea.title, highlightTokens)}
+                    </h3>
+                    <p className="idea-card-summary">
+                      {renderHighlighted(idea.summary, highlightTokens)}
+                    </p>
 
                     {idea.tags.length > 0 ? (
                       <div className="idea-tag-row">
                         {idea.tags.map((tag) => (
-                          <span key={tag} className="idea-tag mono-label">
+                          <button
+                            key={tag}
+                            type="button"
+                            className={`idea-tag idea-tag-btn mono-label${
+                              activeTag === tag ? ' idea-tag-btn--active' : ''
+                            }`}
+                            onClick={() => setActiveTag((prev) => (prev === tag ? null : tag))}
+                          >
                             #{tag}
-                          </span>
+                          </button>
                         ))}
                       </div>
                     ) : null}

@@ -52,6 +52,7 @@ npm run preview  # Preview the production bundle
 - **Phase 11:** Idea Submission page for publishing community project ideas with category/stage tags, live tag preview, search, sorting, upvoting, and owner deletion.
 - **Phase 12:** Project Categories discovery page with interactive 3D category cards, live idea counts, search/scope/sort filters, and a selected category spotlight showing live ideas.
 - **Phase 13:** Projects Directory and detailed Project Pages with SVG preview galleries, thumbnail switchers, full descriptions, objectives, tech stacks, team metadata, interactive milestone checklists, and adjacent project navigation.
+- **Phase 14:** Smart Search & multi-facet filtering for community ideas with weighted relevance scoring, `#tag` and `author:name` query tokens, stage/vote/owner filters, clickable popular tags, match-reason badges, and safe token highlighting.
 
 ## Demo Login (Client-Side Auth)
 
