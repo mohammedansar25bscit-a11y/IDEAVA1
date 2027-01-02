@@ -3,6 +3,8 @@ export {
   DEMO_CREDENTIALS,
   loadActiveSession,
   registerUser,
+  requestPasswordReset,
+  resetPassword,
   signIn,
   signOut,
   validatePasswordStrength,

@@ -49,10 +49,25 @@ export interface PasswordStrength {
   };
 }
 
+export interface ResetPasswordInput {
+  email: string;
+  code: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface PasswordResetRequestResult {
+  ok: boolean;
+  message: string;
+  demoCode?: string;
+  expiresAt?: number;
+  error?: string;
+}
+
 export interface AuthResult {
   ok: boolean;
   session?: AuthSession;
   error?: string;
-  fieldErrors?: Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>;
+  fieldErrors?: Partial<Record<'name' | 'email' | 'password' | 'confirmPassword' | 'code', string>>;
   lockedUntil?: number;
 }

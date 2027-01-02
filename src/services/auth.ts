@@ -4,14 +4,18 @@ import type {
   AuthSession,
   AuthUser,
   LoginCredentials,
+  PasswordResetRequestResult,
   PasswordStrength,
   RegisterInput,
+  ResetPasswordInput,
 } from '@/types';
 
 const SESSION_KEY = `${APP_CONFIG.storagePrefix}:auth-session`;
 const ATTEMPTS_KEY = `${APP_CONFIG.storagePrefix}:auth-attempts`;
 const USERS_KEY = `${APP_CONFIG.storagePrefix}:auth-users`;
+const RESETS_KEY = `${APP_CONFIG.storagePrefix}:auth-resets`;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESET_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 const PBKDF2_ITERATIONS = 100_000;
 const SHORT_SESSION_MS = 8 * 60 * 60 * 1000; // 8 hours
@@ -247,7 +251,8 @@ export async function signIn({
   }
 
   const demoAccount = await getDemoAccount();
-  const accounts = [demoAccount, ...readRegisteredAccounts()];
+  // Check stored/overridden accounts before the default demo entry so resets take effect.
+  const accounts = [...readRegisteredAccounts(), demoAccount];
   const matched = accounts.find((acc) => constantTimeEqual(normalizedEmail, acc.user.email));
 
   let passwordMatches = false;
@@ -354,4 +359,144 @@ export async function registerUser({
   const session = createSession(newUser, remember);
   saveSession(session);
   return { ok: true, session };
+}
+
+interface StoredResetToken {
+  email: string;
+  codeHashHex: string;
+  expiresAt: number;
+}
+
+async function hashResetCode(code: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+  return bytesToHex(new Uint8Array(digest));
+}
+
+function readResetTokens(): StoredResetToken[] {
+  try {
+    const raw = window.localStorage.getItem(RESETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as StoredResetToken[]).filter((item) => item.expiresAt > Date.now());
+  } catch {
+    return [];
+  }
+}
+
+function writeResetTokens(tokens: StoredResetToken[]): void {
+  try {
+    window.localStorage.setItem(RESETS_KEY, JSON.stringify(tokens));
+  } catch {
+    // Ignore storage errors in restricted environments.
+  }
+}
+
+function generateSixDigitCode(): string {
+  const values = crypto.getRandomValues(new Uint32Array(1));
+  return String(values[0] % 1_000_000).padStart(6, '0');
+}
+
+export async function requestPasswordReset(email: string): Promise<PasswordResetRequestResult> {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!normalizedEmail || !EMAIL_PATTERN.test(normalizedEmail)) {
+    return {
+      ok: false,
+      message: '',
+      error: 'Please enter a valid email address.',
+    };
+  }
+
+  const registered = readRegisteredAccounts();
+  const accountExists =
+    normalizedEmail === DEMO_CREDENTIALS.email ||
+    registered.some((acc) => acc.user.email === normalizedEmail);
+
+  if (!accountExists) {
+    return {
+      ok: true,
+      message: 'If an account matches this email, a 6-digit recovery code has been issued.',
+    };
+  }
+
+  const code = generateSixDigitCode();
+  const codeHashHex = await hashResetCode(code);
+  const expiresAt = Date.now() + RESET_CODE_TTL_MS;
+  const remaining = readResetTokens().filter((item) => item.email !== normalizedEmail);
+
+  writeResetTokens([...remaining, { email: normalizedEmail, codeHashHex, expiresAt }]);
+
+  return {
+    ok: true,
+    message: 'Recovery code generated. Enter it below within 10 minutes to reset your password.',
+    demoCode: code,
+    expiresAt,
+  };
+}
+
+export async function resetPassword({
+  email,
+  code,
+  password,
+  confirmPassword,
+}: ResetPasswordInput): Promise<AuthResult> {
+  const normalizedEmail = email.trim().toLowerCase();
+  const trimmedCode = code.trim();
+  const fieldErrors: NonNullable<AuthResult['fieldErrors']> = {};
+
+  if (!/^\d{6}$/.test(trimmedCode)) {
+    fieldErrors.code = 'Enter the 6-digit recovery code.';
+  }
+
+  const strength = validatePasswordStrength(password);
+  if (
+    !strength.checks.minLength ||
+    !strength.checks.hasUpper ||
+    !strength.checks.hasLower ||
+    !strength.checks.hasNumber
+  ) {
+    fieldErrors.password = 'Use 8+ chars with uppercase, lowercase, and a number.';
+  }
+
+  if (confirmPassword !== password) {
+    fieldErrors.confirmPassword = 'Passwords do not match.';
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { ok: false, error: 'Please fix the highlighted fields.', fieldErrors };
+  }
+
+  const tokens = readResetTokens();
+  const token = tokens.find((item) => item.email === normalizedEmail);
+  const candidateHash = await hashResetCode(trimmedCode);
+
+  if (!token || token.expiresAt <= Date.now() || !constantTimeEqual(candidateHash, token.codeHashHex)) {
+    return {
+      ok: false,
+      error: 'Invalid or expired recovery code. Request a new code and try again.',
+      fieldErrors: { code: 'Invalid or expired code.' },
+    };
+  }
+
+  const saltHex = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+  const hashHex = await hashPassword(password, saltHex);
+  const registered = readRegisteredAccounts();
+  const existingIndex = registered.findIndex((acc) => acc.user.email === normalizedEmail);
+
+  if (existingIndex >= 0) {
+    registered[existingIndex] = {
+      user: registered[existingIndex].user,
+      saltHex,
+      hashHex,
+    };
+    writeRegisteredAccounts(registered);
+  } else if (normalizedEmail === DEMO_CREDENTIALS.email) {
+    const demoAccount = await getDemoAccount();
+    writeRegisteredAccounts([...registered, { user: demoAccount.user, saltHex, hashHex }]);
+  }
+
+  writeResetTokens(tokens.filter((item) => item.email !== normalizedEmail));
+  clearAttempts();
+  return { ok: true };
 }

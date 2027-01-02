@@ -1,6 +1,20 @@
 import { useCallback, useState } from 'react';
-import { loadActiveSession, registerUser, signIn, signOut } from '@/services';
-import type { AuthResult, AuthSession, LoginCredentials, RegisterInput } from '@/types';
+import {
+  loadActiveSession,
+  registerUser,
+  requestPasswordReset,
+  resetPassword,
+  signIn,
+  signOut,
+} from '@/services';
+import type {
+  AuthResult,
+  AuthSession,
+  LoginCredentials,
+  PasswordResetRequestResult,
+  RegisterInput,
+  ResetPasswordInput,
+} from '@/types';
 
 export function useAuth() {
   const [session, setSession] = useState<AuthSession | null>(() => loadActiveSession());
@@ -21,6 +35,16 @@ export function useAuth() {
     return result;
   }, []);
 
+  const requestReset = useCallback(
+    async (email: string): Promise<PasswordResetRequestResult> => requestPasswordReset(email),
+    []
+  );
+
+  const confirmReset = useCallback(
+    async (input: ResetPasswordInput): Promise<AuthResult> => resetPassword(input),
+    []
+  );
+
   const logout = useCallback(() => {
     signOut();
     setSession(null);
@@ -32,6 +56,8 @@ export function useAuth() {
     isAuthenticated: session !== null,
     login,
     register,
+    requestReset,
+    confirmReset,
     logout,
   };
 }
