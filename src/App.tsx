@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { AppLayout } from '@/components/layout';
+import { AppLayout, type WorkspaceView } from '@/components/layout';
 import { APP_CONFIG } from '@/config/app';
 import { useAuth, useDocumentTitle } from '@/hooks';
-import { ForgotPasswordPage, HomePage, LoginPage, SignupPage } from '@/pages';
+import { DashboardPage, ForgotPasswordPage, HomePage, LoginPage, SignupPage } from '@/pages';
 
 type AuthView = 'login' | 'signup' | 'forgot';
 
@@ -15,8 +15,13 @@ const AUTH_TITLES: Record<AuthView, string> = {
 export default function App() {
   const { user, isAuthenticated, login, register, requestReset, confirmReset, logout } = useAuth();
   const [authView, setAuthView] = useState<AuthView>('login');
+  const [workspaceView, setWorkspaceView] = useState<WorkspaceView>('dashboard');
 
-  useDocumentTitle(isAuthenticated ? `${APP_CONFIG.name} — Workspace` : AUTH_TITLES[authView]);
+  useDocumentTitle(
+    isAuthenticated
+      ? `${APP_CONFIG.name} — ${workspaceView === 'dashboard' ? 'Dashboard' : 'Overview'}`
+      : AUTH_TITLES[authView]
+  );
 
   if (!isAuthenticated) {
     if (authView === 'signup') {
@@ -48,8 +53,13 @@ export default function App() {
   }
 
   return (
-    <AppLayout user={user} onLogout={logout}>
-      <HomePage />
+    <AppLayout
+      user={user}
+      activeView={workspaceView}
+      onNavigate={setWorkspaceView}
+      onLogout={logout}
+    >
+      {workspaceView === 'dashboard' ? <DashboardPage user={user} /> : <HomePage />}
     </AppLayout>
   );
 }

@@ -1,1 +1,1 @@
-export { AppLayout } from './AppLayout';
+export { AppLayout, type WorkspaceView } from './AppLayout';

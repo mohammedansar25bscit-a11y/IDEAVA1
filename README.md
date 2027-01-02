@@ -46,6 +46,7 @@ npm run preview  # Preview the production bundle
 - **Phase 04:** Professional glassmorphic Login page with email/password validation, Web Crypto PBKDF2-SHA256 hashing, brute-force lockout protection, expiring sessions, and authenticated header controls.
 - **Phase 05:** Signup page with user registration, duplicate email detection, per-field input validation, live password strength meter, and seamless Login/Signup switching.
 - **Phase 06:** Forgot Password and Reset Password flow with expiring SHA-256 hashed 6-digit recovery codes, live password strength validation, lockout clearing, and demo recovery code helper.
+- **Phase 07:** Interactive Dashboard with timeframe-switching KPI cards (`7D`/`30D`/`90D`), hoverable Ideas vs. Milestones bar chart, project progress tracks, and filterable recent activity feed with live update logging.
 
 ## Demo Login (Client-Side Auth)
 

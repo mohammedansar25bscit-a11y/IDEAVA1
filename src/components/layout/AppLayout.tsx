@@ -2,13 +2,23 @@ import type { ReactNode } from 'react';
 import { APP_CONFIG } from '@/config/app';
 import type { AuthUser } from '@/types';
 
+export type WorkspaceView = 'dashboard' | 'overview';
+
 interface AppLayoutProps {
   user?: AuthUser | null;
+  activeView?: WorkspaceView;
+  onNavigate?: (view: WorkspaceView) => void;
   onLogout?: () => void;
   children: ReactNode;
 }
 
-export function AppLayout({ user, onLogout, children }: AppLayoutProps) {
+export function AppLayout({
+  user,
+  activeView = 'dashboard',
+  onNavigate,
+  onLogout,
+  children,
+}: AppLayoutProps) {
   const userInitial = user?.name.charAt(0).toUpperCase() ?? '';
 
   return (
@@ -28,9 +38,20 @@ export function AppLayout({ user, onLogout, children }: AppLayoutProps) {
           </div>
 
           <nav className="app-nav" aria-label="Primary navigation">
-            <span className="app-nav-pill app-nav-pill--active">Workspace</span>
-            <span className="app-nav-pill">Modules</span>
-            <span className="app-nav-pill">Architecture</span>
+            <button
+              type="button"
+              className={`app-nav-pill${activeView === 'dashboard' ? ' app-nav-pill--active' : ''}`}
+              onClick={() => onNavigate?.('dashboard')}
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
+              className={`app-nav-pill${activeView === 'overview' ? ' app-nav-pill--active' : ''}`}
+              onClick={() => onNavigate?.('overview')}
+            >
+              Overview
+            </button>
           </nav>
 
           <div className="app-header-actions">
@@ -63,7 +84,7 @@ export function AppLayout({ user, onLogout, children }: AppLayoutProps) {
             <span className="status-dot" aria-hidden="true" />
             {APP_CONFIG.name} Studio Ready
           </span>
-          <span className="mono-label">Phase 06 — Password Recovery</span>
+          <span className="mono-label">Phase 07 — Interactive Dashboard</span>
         </div>
       </footer>
     </div>
