@@ -1,5 +1,5 @@
 import { readStorage, writeStorage } from './storage';
-import type { AuthUser, CommunityIdea, CreateIdeaInput } from '@/types';
+import type { AuthUser, CommunityIdea, CreateIdeaInput, IdeaCategory } from '@/types';
 
 const IDEAS_STORAGE_KEY = 'community-ideas-v1';
 
@@ -128,4 +128,20 @@ export function deleteCommunityIdea(
   const updated = current.filter((idea) => idea.id !== ideaId);
   writeStorage(IDEAS_STORAGE_KEY, updated);
   return updated;
+}
+
+export function countIdeasByCategory(ideas: CommunityIdea[]): Record<IdeaCategory, number> {
+  const counts: Record<IdeaCategory, number> = {
+    product: 0,
+    ai: 0,
+    design: 0,
+    engineering: 0,
+    social: 0,
+  };
+
+  for (const idea of ideas) {
+    counts[idea.category] += 1;
+  }
+
+  return counts;
 }

@@ -145,3 +145,14 @@ export interface CreateIdeaInput {
   stage: IdeaStage;
   tags: string[];
 }
+
+export interface CategoryDefinition {
+  id: IdeaCategory;
+  name: string;
+  tagline: string;
+  description: string;
+  iconLabel: string;
+  accent: 'indigo' | 'cyan' | 'rose' | 'amber' | 'emerald';
+  highlights: string[];
+  featured: boolean;
+}

@@ -25,6 +25,7 @@ export {
   validateAvatarFile,
 } from './profile';
 export {
+  countIdeasByCategory,
   deleteCommunityIdea,
   loadCommunityIdeas,
   parseIdeaTags,
