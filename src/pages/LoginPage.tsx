@@ -5,9 +5,10 @@ import type { AuthResult, LoginCredentials } from '@/types';
 
 interface LoginPageProps {
   onLogin: (credentials: LoginCredentials) => Promise<AuthResult>;
+  onSwitchToSignup: () => void;
 }
 
-export function LoginPage({ onLogin }: LoginPageProps) {
+export function LoginPage({ onLogin, onSwitchToSignup }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
@@ -211,6 +212,17 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 Fill
               </button>
             </div>
+            <p className="auth-switch">
+              New to {APP_CONFIG.name}?{' '}
+              <button
+                type="button"
+                className="auth-link"
+                onClick={onSwitchToSignup}
+                disabled={submitting}
+              >
+                Create an account
+              </button>
+            </p>
             <p className="auth-note">
               Client-side demo authentication — no backend server connected yet.
             </p>

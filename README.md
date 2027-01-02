@@ -44,6 +44,7 @@ npm run preview  # Preview the production bundle
 - **Phase 02:** Premium modern UI with a 3D-inspired glassmorphic visual theme, ambient lighting, rotating CSS prism, and interactive tilt cards.
 - **Phase 03:** Multi-stop aurora gradient backgrounds, reusable glassmorphism panel utilities, curated vibrant accent palette, and modern typography (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`).
 - **Phase 04:** Professional glassmorphic Login page with email/password validation, Web Crypto PBKDF2-SHA256 hashing, brute-force lockout protection, expiring sessions, and authenticated header controls.
+- **Phase 05:** Signup page with user registration, duplicate email detection, per-field input validation, live password strength meter, and seamless Login/Signup switching.
 
 ## Demo Login (Client-Side Auth)
 

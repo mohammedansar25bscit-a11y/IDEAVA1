@@ -1,19 +1,35 @@
+import { useState } from 'react';
 import { AppLayout } from '@/components/layout';
 import { APP_CONFIG } from '@/config/app';
 import { useAuth, useDocumentTitle } from '@/hooks';
-import { HomePage, LoginPage } from '@/pages';
+import { HomePage, LoginPage, SignupPage } from '@/pages';
+
+type AuthView = 'login' | 'signup';
 
 export default function App() {
-  const { user, isAuthenticated, login, logout } = useAuth();
+  const { user, isAuthenticated, login, register, logout } = useAuth();
+  const [authView, setAuthView] = useState<AuthView>('login');
 
   useDocumentTitle(
     isAuthenticated
       ? `${APP_CONFIG.name} — Workspace`
-      : `${APP_CONFIG.name} — Sign In`
+      : authView === 'signup'
+        ? `${APP_CONFIG.name} — Create Account`
+        : `${APP_CONFIG.name} — Sign In`
   );
 
   if (!isAuthenticated) {
-    return <LoginPage onLogin={login} />;
+    return authView === 'signup' ? (
+      <SignupPage
+        onRegister={register}
+        onSwitchToLogin={() => setAuthView('login')}
+      />
+    ) : (
+      <LoginPage
+        onLogin={login}
+        onSwitchToSignup={() => setAuthView('signup')}
+      />
+    );
   }
 
   return (
