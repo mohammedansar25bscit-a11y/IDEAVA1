@@ -1,12 +1,20 @@
 import { useCallback, useState } from 'react';
-import { loadActiveSession, signIn, signOut } from '@/services';
-import type { AuthResult, AuthSession, LoginCredentials } from '@/types';
+import { loadActiveSession, registerUser, signIn, signOut } from '@/services';
+import type { AuthResult, AuthSession, LoginCredentials, RegisterInput } from '@/types';
 
 export function useAuth() {
   const [session, setSession] = useState<AuthSession | null>(() => loadActiveSession());
 
   const login = useCallback(async (credentials: LoginCredentials): Promise<AuthResult> => {
     const result = await signIn(credentials);
+    if (result.ok && result.session) {
+      setSession(result.session);
+    }
+    return result;
+  }, []);
+
+  const register = useCallback(async (input: RegisterInput): Promise<AuthResult> => {
+    const result = await registerUser(input);
     if (result.ok && result.session) {
       setSession(result.session);
     }
@@ -23,6 +31,7 @@ export function useAuth() {
     user: session?.user ?? null,
     isAuthenticated: session !== null,
     login,
+    register,
     logout,
   };
 }

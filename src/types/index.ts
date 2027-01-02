@@ -29,9 +29,30 @@ export interface LoginCredentials {
   remember?: boolean;
 }
 
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  remember?: boolean;
+}
+
+export interface PasswordStrength {
+  score: number;
+  label: 'Weak' | 'Fair' | 'Good' | 'Strong';
+  checks: {
+    minLength: boolean;
+    hasUpper: boolean;
+    hasLower: boolean;
+    hasNumber: boolean;
+    hasSymbol: boolean;
+  };
+}
+
 export interface AuthResult {
   ok: boolean;
   session?: AuthSession;
   error?: string;
+  fieldErrors?: Partial<Record<'name' | 'email' | 'password' | 'confirmPassword', string>>;
   lockedUntil?: number;
 }

@@ -1,8 +1,17 @@
 import { APP_CONFIG } from '@/config/app';
-import type { AuthResult, AuthSession, AuthUser, LoginCredentials } from '@/types';
+import type {
+  AuthResult,
+  AuthSession,
+  AuthUser,
+  LoginCredentials,
+  PasswordStrength,
+  RegisterInput,
+} from '@/types';
 
 const SESSION_KEY = `${APP_CONFIG.storagePrefix}:auth-session`;
 const ATTEMPTS_KEY = `${APP_CONFIG.storagePrefix}:auth-attempts`;
+const USERS_KEY = `${APP_CONFIG.storagePrefix}:auth-users`;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const PBKDF2_ITERATIONS = 100_000;
 const SHORT_SESSION_MS = 8 * 60 * 60 * 1000; // 8 hours
@@ -164,6 +173,54 @@ export function signOut(): void {
   }
 }
 
+function readRegisteredAccounts(): StoredAccount[] {
+  try {
+    const raw = window.localStorage.getItem(USERS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as StoredAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRegisteredAccounts(accounts: StoredAccount[]): void {
+  try {
+    window.localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+  } catch {
+    // Ignore storage errors in restricted environments.
+  }
+}
+
+export function validatePasswordStrength(password: string): PasswordStrength {
+  const checks = {
+    minLength: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumber: /\d/.test(password),
+    hasSymbol: /[^A-Za-z0-9]/.test(password),
+  };
+
+  const passed = Object.values(checks).filter(Boolean).length;
+  const score = Math.min(4, Math.max(0, password.length === 0 ? 0 : passed - (checks.minLength ? 0 : 1)));
+
+  let label: PasswordStrength['label'] = 'Weak';
+  if (score >= 4) label = 'Strong';
+  else if (score === 3) label = 'Good';
+  else if (score === 2) label = 'Fair';
+
+  return { score, label, checks };
+}
+
+function createSession(user: AuthUser, remember: boolean): AuthSession {
+  return {
+    user,
+    token: createSessionToken(),
+    expiresAt: Date.now() + (remember ? LONG_SESSION_MS : SHORT_SESSION_MS),
+    remember,
+  };
+}
+
 export async function signIn({
   email,
   password,
@@ -171,7 +228,7 @@ export async function signIn({
 }: LoginCredentials): Promise<AuthResult> {
   const normalizedEmail = email.trim().toLowerCase();
 
-  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+  if (!normalizedEmail || !EMAIL_PATTERN.test(normalizedEmail)) {
     return { ok: false, error: 'Please enter a valid email address.' };
   }
 
@@ -190,11 +247,19 @@ export async function signIn({
   }
 
   const demoAccount = await getDemoAccount();
-  const candidateHash = await hashPassword(password, demoAccount.saltHex);
-  const emailMatches = constantTimeEqual(normalizedEmail, demoAccount.user.email);
-  const passwordMatches = constantTimeEqual(candidateHash, demoAccount.hashHex);
+  const accounts = [demoAccount, ...readRegisteredAccounts()];
+  const matched = accounts.find((acc) => constantTimeEqual(normalizedEmail, acc.user.email));
 
-  if (!emailMatches || !passwordMatches) {
+  let passwordMatches = false;
+  if (matched) {
+    const candidateHash = await hashPassword(password, matched.saltHex);
+    passwordMatches = constantTimeEqual(candidateHash, matched.hashHex);
+  } else {
+    // Burn a derivation cycle to keep timing consistent for unknown emails.
+    await hashPassword(password, demoAccount.saltHex);
+  }
+
+  if (!matched || !passwordMatches) {
     const nextCount = attempts.count + 1;
     if (nextCount >= MAX_FAILED_ATTEMPTS) {
       const lockedUntil = Date.now() + LOCKOUT_MS;
@@ -215,13 +280,78 @@ export async function signIn({
   }
 
   clearAttempts();
-  const session: AuthSession = {
-    user: demoAccount.user,
-    token: createSessionToken(),
-    expiresAt: Date.now() + (remember ? LONG_SESSION_MS : SHORT_SESSION_MS),
-    remember,
+  const session = createSession(matched.user, remember);
+  saveSession(session);
+  return { ok: true, session };
+}
+
+export async function registerUser({
+  name,
+  email,
+  password,
+  confirmPassword,
+  remember = true,
+}: RegisterInput): Promise<AuthResult> {
+  const trimmedName = name.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+  const fieldErrors: NonNullable<AuthResult['fieldErrors']> = {};
+
+  if (trimmedName.length < 2) {
+    fieldErrors.name = 'Full name must be at least 2 characters.';
+  }
+
+  if (!normalizedEmail || !EMAIL_PATTERN.test(normalizedEmail)) {
+    fieldErrors.email = 'Please enter a valid email address.';
+  }
+
+  const strength = validatePasswordStrength(password);
+  if (
+    !strength.checks.minLength ||
+    !strength.checks.hasUpper ||
+    !strength.checks.hasLower ||
+    !strength.checks.hasNumber
+  ) {
+    fieldErrors.password = 'Use 8+ chars with uppercase, lowercase, and a number.';
+  }
+
+  if (confirmPassword !== password) {
+    fieldErrors.confirmPassword = 'Passwords do not match.';
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return {
+      ok: false,
+      error: 'Please fix the highlighted fields.',
+      fieldErrors,
+    };
+  }
+
+  const registered = readRegisteredAccounts();
+  const emailTaken =
+    normalizedEmail === DEMO_CREDENTIALS.email ||
+    registered.some((acc) => acc.user.email === normalizedEmail);
+
+  if (emailTaken) {
+    return {
+      ok: false,
+      error: 'An account with this email already exists.',
+      fieldErrors: { email: 'This email is already registered.' },
+    };
+  }
+
+  const saltHex = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+  const hashHex = await hashPassword(password, saltHex);
+  const newUser: AuthUser = {
+    id: `usr-${bytesToHex(crypto.getRandomValues(new Uint8Array(4)))}`,
+    name: trimmedName,
+    email: normalizedEmail,
+    role: 'member',
   };
 
+  writeRegisteredAccounts([...registered, { user: newUser, saltHex, hashHex }]);
+  clearAttempts();
+
+  const session = createSession(newUser, remember);
   saveSession(session);
   return { ok: true, session };
 }
