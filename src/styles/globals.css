@@ -1798,6 +1798,104 @@ body {
 }
 
 /* ==========================================================================
+   Project Categories & Spotlight
+   ========================================================================== */
+
+.categories-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.categories-toolbar {
+  border-radius: var(--radius-lg);
+  padding: 0.85rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.categories-toolbar .ideas-search {
+  flex: 1 1 15rem;
+}
+
+.btn-reset-filters {
+  padding: 0.56rem 0.95rem;
+  font-size: 0.8rem;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.25rem;
+  perspective: 1200px;
+}
+
+.category-select-wrap {
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+  outline: none;
+  transition: transform 0.2s ease;
+}
+
+.category-select-wrap:focus-visible .category-card {
+  border-color: rgba(34, 211, 238, 0.75);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+}
+
+.category-select-wrap--active .category-card {
+  border-color: rgba(129, 140, 248, 0.65);
+  box-shadow:
+    var(--shadow-3d-hover),
+    0 0 0 1px rgba(129, 140, 248, 0.4);
+}
+
+.category-card {
+  height: 100%;
+}
+
+.category-tagline {
+  margin: 0.65rem 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #a5f3fc;
+}
+
+.category-spotlight {
+  border-radius: var(--radius-xl);
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.category-spotlight-empty {
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--border-subtle);
+}
+
+.spotlight-ideas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.spotlight-idea-item {
+  padding: 1.15rem;
+  border-radius: var(--radius-md);
+  background: rgba(7, 10, 20, 0.46);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* ==========================================================================
    Responsive Sidebar & Bottom Navigation
    ========================================================================== */
 

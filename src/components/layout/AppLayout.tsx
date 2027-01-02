@@ -110,7 +110,7 @@ export function AppLayout({
                 <span className="status-dot" aria-hidden="true" />
                 {APP_CONFIG.name} Studio Ready
               </span>
-              <span className="mono-label">Phase 11 — Idea Submission</span>
+              <span className="mono-label">Phase 12 — Project Categories</span>
             </div>
           </footer>
         </div>

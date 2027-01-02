@@ -8,9 +8,11 @@ interface BottomNavProps {
 }
 
 export function BottomNav({ activeView, onNavigate, onOpenMenu }: BottomNavProps) {
+  const mobileItems = WORKSPACE_NAV_ITEMS.filter((item) => item.bottomNav !== false);
+
   return (
     <nav className="bottom-nav glass-panel" aria-label="Mobile navigation">
-      {WORKSPACE_NAV_ITEMS.map((item) => {
+      {mobileItems.map((item) => {
         const isActive = activeView === item.id;
         return (
           <button

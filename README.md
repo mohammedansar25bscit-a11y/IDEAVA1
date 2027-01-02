@@ -50,6 +50,7 @@ npm run preview  # Preview the production bundle
 - **Phase 08:** Responsive collapsible desktop sidebar, slide-out mobile drawer with backdrop, and fixed frosted-glass bottom navigation bar with smooth transitions.
 - **Phase 09:** Editable User Profile page with validated personal details, bio counter, local avatar upload/preview/removal, and instant sync across the header and sidebar.
 - **Phase 11:** Idea Submission page for publishing community project ideas with category/stage tags, live tag preview, search, sorting, upvoting, and owner deletion.
+- **Phase 12:** Project Categories discovery page with interactive 3D category cards, live idea counts, search/scope/sort filters, and a selected category spotlight showing live ideas.
 
 ## Demo Login (Client-Side Auth)
 
