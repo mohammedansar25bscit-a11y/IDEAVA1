@@ -73,10 +73,19 @@ export function AppLayout({
 
               <div className="app-header-actions">
                 {user ? (
-                  <div className="user-pill" title={user.email}>
-                    <span className="user-avatar" aria-hidden="true">{userInitial}</span>
+                  <button
+                    type="button"
+                    className="user-pill user-pill-btn"
+                    title={user.email}
+                    onClick={() => handleNavigate('profile')}
+                  >
+                    {user.avatarDataUrl ? (
+                      <img src={user.avatarDataUrl} alt="" className="user-avatar user-avatar-img" />
+                    ) : (
+                      <span className="user-avatar" aria-hidden="true">{userInitial}</span>
+                    )}
                     <span className="user-email mono-label">{user.email}</span>
-                  </div>
+                  </button>
                 ) : (
                   <span className="app-badge">v{APP_CONFIG.version}</span>
                 )}
@@ -101,7 +110,7 @@ export function AppLayout({
                 <span className="status-dot" aria-hidden="true" />
                 {APP_CONFIG.name} Studio Ready
               </span>
-              <span className="mono-label">Phase 08 — Responsive Navigation</span>
+              <span className="mono-label">Phase 09 — User Profile</span>
             </div>
           </footer>
         </div>

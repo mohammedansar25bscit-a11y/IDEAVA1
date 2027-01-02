@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { AppLayout, type WorkspaceView } from '@/components/layout';
 import { APP_CONFIG } from '@/config/app';
 import { useAuth, useDocumentTitle } from '@/hooks';
-import { DashboardPage, ForgotPasswordPage, HomePage, LoginPage, SignupPage } from '@/pages';
+import {
+  DashboardPage,
+  ForgotPasswordPage,
+  HomePage,
+  LoginPage,
+  ProfilePage,
+  SignupPage,
+} from '@/pages';
 
 type AuthView = 'login' | 'signup' | 'forgot';
 
@@ -12,18 +19,21 @@ const AUTH_TITLES: Record<AuthView, string> = {
   forgot: `${APP_CONFIG.name} — Reset Password`,
 };
 
+const WORKSPACE_TITLES: Record<WorkspaceView, string> = {
+  dashboard: `${APP_CONFIG.name} — Dashboard`,
+  overview: `${APP_CONFIG.name} — Overview`,
+  profile: `${APP_CONFIG.name} — Profile`,
+};
+
 export default function App() {
-  const { user, isAuthenticated, login, register, requestReset, confirmReset, logout } = useAuth();
+  const { user, isAuthenticated, login, register, requestReset, confirmReset, updateUser, logout } =
+    useAuth();
   const [authView, setAuthView] = useState<AuthView>('login');
   const [workspaceView, setWorkspaceView] = useState<WorkspaceView>('dashboard');
 
-  useDocumentTitle(
-    isAuthenticated
-      ? `${APP_CONFIG.name} — ${workspaceView === 'dashboard' ? 'Dashboard' : 'Overview'}`
-      : AUTH_TITLES[authView]
-  );
+  useDocumentTitle(isAuthenticated ? WORKSPACE_TITLES[workspaceView] : AUTH_TITLES[authView]);
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !user) {
     if (authView === 'signup') {
       return (
         <SignupPage
@@ -59,7 +69,13 @@ export default function App() {
       onNavigate={setWorkspaceView}
       onLogout={logout}
     >
-      {workspaceView === 'dashboard' ? <DashboardPage user={user} /> : <HomePage />}
+      {workspaceView === 'dashboard' ? (
+        <DashboardPage user={user} />
+      ) : workspaceView === 'profile' ? (
+        <ProfilePage user={user} onProfileSync={updateUser} />
+      ) : (
+        <HomePage />
+      )}
     </AppLayout>
   );
 }

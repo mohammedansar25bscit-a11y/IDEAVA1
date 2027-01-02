@@ -1898,7 +1898,204 @@ body {
   display: none;
 }
 
+/* ==========================================================================
+   User Profile Page
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.user-avatar-img {
+  object-fit: cover;
+}
+
+.user-pill-btn,
+.sidebar-user-btn {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sidebar-user-btn {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-user-btn:hover {
+  background: rgba(148, 163, 214, 0.1);
+  border-color: var(--border-subtle);
+}
+
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.unsaved-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  color: #fde68a;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.profile-card {
+  border-radius: var(--radius-xl);
+  padding: 1.85rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+}
+
+.avatar-stage {
+  margin-bottom: 0.4rem;
+}
+
+.profile-avatar-img,
+.profile-avatar-fallback {
+  width: 6.25rem;
+  height: 6.25rem;
+  border-radius: 50%;
+  border: 2px solid rgba(186, 204, 255, 0.45);
+  box-shadow:
+    0 16px 34px -10px rgba(99, 102, 241, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.35) inset;
+}
+
+.profile-avatar-img {
+  object-fit: cover;
+  display: block;
+}
+
+.profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 52%, #f472b6 100%);
+}
+
+.profile-card-name {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.profile-card-role {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+
+.profile-card-bio {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.avatar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.avatar-btn {
+  padding: 0.58rem 1rem;
+  font-size: 0.82rem;
+}
+
+.avatar-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+  color: var(--color-text-subtle);
+}
+
+.avatar-alert {
+  margin: 0.5rem 0 0;
+  width: 100%;
+  text-align: left;
+}
+
+.profile-form-card {
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.profile-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bio-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bio-count {
+  font-size: 0.7rem;
+  color: var(--color-text-subtle);
+}
+
+.profile-textarea {
+  resize: vertical;
+  min-height: 5.5rem;
+  line-height: 1.55;
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.4rem;
+}
+
+.profile-form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 @media (max-width: 860px) {
+  .profile-grid,
+  .profile-fields-grid {
+    grid-template-columns: 1fr;
+  }
   .workspace-frame,
   .workspace-frame--collapsed {
     grid-template-columns: 1fr;
@@ -1962,7 +2159,7 @@ body {
     border-radius: var(--radius-xl);
     padding: 0.42rem 0.5rem;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.25rem;
   }
 

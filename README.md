@@ -48,6 +48,7 @@ npm run preview  # Preview the production bundle
 - **Phase 06:** Forgot Password and Reset Password flow with expiring SHA-256 hashed 6-digit recovery codes, live password strength validation, lockout clearing, and demo recovery code helper.
 - **Phase 07:** Interactive Dashboard with timeframe-switching KPI cards (`7D`/`30D`/`90D`), hoverable Ideas vs. Milestones bar chart, project progress tracks, and filterable recent activity feed with live update logging.
 - **Phase 08:** Responsive collapsible desktop sidebar, slide-out mobile drawer with backdrop, and fixed frosted-glass bottom navigation bar with smooth transitions.
+- **Phase 09:** Editable User Profile page with validated personal details, bio counter, local avatar upload/preview/removal, and instant sync across the header and sidebar.
 
 ## Demo Login (Client-Side Auth)
 

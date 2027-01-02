@@ -100,13 +100,22 @@ export function Sidebar({
 
         <div className="sidebar-footer">
           {user ? (
-            <div className="sidebar-user">
-              <span className="user-avatar" aria-hidden="true">{userInitial}</span>
+            <button
+              type="button"
+              className="sidebar-user sidebar-user-btn"
+              onClick={() => handleSelect('profile')}
+              title={collapsed ? user.name : 'Edit profile'}
+            >
+              {user.avatarDataUrl ? (
+                <img src={user.avatarDataUrl} alt="" className="user-avatar user-avatar-img" />
+              ) : (
+                <span className="user-avatar" aria-hidden="true">{userInitial}</span>
+              )}
               <div className="sidebar-user-meta sidebar-label">
                 <span className="sidebar-user-name">{user.name}</span>
                 <span className="sidebar-user-email mono-label">{user.email}</span>
               </div>
-            </div>
+            </button>
           ) : null}
 
           {onLogout ? (
