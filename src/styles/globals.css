@@ -13,8 +13,28 @@
   --color-primary: #6366f1;
   --color-primary-bright: #818cf8;
   --color-cyan: #22d3ee;
+  --color-teal: #2dd4bf;
   --color-violet: #a855f7;
+  --color-rose: #f472b6;
+  --color-amber: #fbbf24;
   --color-emerald: #34d399;
+
+  /* Curated Gradients */
+  --grad-aurora: linear-gradient(125deg, #818cf8 0%, #c084fc 36%, #f472b6 68%, #22d3ee 100%);
+  --grad-hero-text: linear-gradient(115deg, #ffffff 8%, #c7d2fe 34%, #f5d0fe 64%, #67e8f9 100%);
+  --grad-glass: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(19, 27, 52, 0.62) 48%,
+    rgba(12, 17, 36, 0.78) 100%
+  );
+  --grad-glass-border: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(129, 140, 248, 0.16) 45%,
+    rgba(244, 114, 182, 0.18) 75%,
+    rgba(34, 211, 238, 0.26) 100%
+  );
 
   /* Borders & Specular Highlights */
   --border-subtle: rgba(148, 163, 214, 0.14);
@@ -51,8 +71,9 @@
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
   --container-max: 74rem;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 *,
@@ -93,10 +114,11 @@ body {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 88% 22%, rgba(34, 211, 238, 0.14), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 12% 78%, rgba(168, 85, 247, 0.16), transparent 62%),
-    var(--color-bg);
+    radial-gradient(ellipse 85% 58% at 50% -12%, rgba(99, 102, 241, 0.3), transparent 64%),
+    radial-gradient(ellipse 58% 48% at 88% 18%, rgba(34, 211, 238, 0.2), transparent 60%),
+    radial-gradient(ellipse 52% 46% at 72% 82%, rgba(244, 114, 182, 0.16), transparent 62%),
+    radial-gradient(ellipse 55% 44% at 10% 76%, rgba(168, 85, 247, 0.22), transparent 62%),
+    linear-gradient(160deg, #070a14 0%, #0b1026 48%, #090d1f 100%);
 }
 
 .scene-orb {
@@ -126,12 +148,50 @@ body {
 }
 
 .scene-orb--violet {
-  width: 22rem;
-  height: 22rem;
+  width: 24rem;
+  height: 24rem;
   bottom: -6rem;
   left: -4rem;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.5), transparent 70%);
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.45), rgba(168, 85, 247, 0.38) 50%, transparent 72%);
   animation: orbFloat 16s ease-in-out infinite;
+}
+
+/* Reusable Glassmorphism Utilities */
+.glass-panel {
+  position: relative;
+  background: var(--grad-glass);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-3d-card);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+}
+
+.glass-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--grad-glass-border);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.text-gradient {
+  background: var(--grad-aurora);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 9s ease infinite;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .scene-grid {
@@ -230,14 +290,16 @@ body {
 }
 
 .app-badge {
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
   padding: 0.28rem 0.7rem;
   border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(34, 211, 238, 0.16));
-  border: 1px solid rgba(129, 140, 248, 0.36);
-  color: #dbeafe;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(244, 114, 182, 0.2), rgba(34, 211, 238, 0.2));
+  border: 1px solid rgba(186, 204, 255, 0.36);
+  color: #e0e7ff;
   box-shadow: var(--shadow-3d-sm);
 }
 
@@ -306,27 +368,32 @@ body {
   margin-bottom: 1.15rem;
   padding: 0.35rem 0.85rem;
   border-radius: 9999px;
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #a5f3fc;
-  background: rgba(34, 211, 238, 0.1);
-  border: 1px solid rgba(34, 211, 238, 0.28);
+  color: #e0f2fe;
+  background: linear-gradient(120deg, rgba(99, 102, 241, 0.22), rgba(244, 114, 182, 0.16), rgba(34, 211, 238, 0.2));
+  border: 1px solid rgba(165, 243, 252, 0.32);
   box-shadow: var(--shadow-3d-sm);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .hero-title {
-  margin: 0 0 1rem;
+  margin: 0 0 1.1rem;
   font-family: var(--font-display);
-  font-size: clamp(2.35rem, 5vw, 3.85rem);
+  font-size: clamp(2.45rem, 5.2vw, 4rem);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
-  background: linear-gradient(135deg, #ffffff 10%, #c7d2fe 54%, #67e8f9 100%);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  background: var(--grad-hero-text);
+  background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: gradientShift 12s ease infinite;
 }
 
 .hero-subtitle {
@@ -586,19 +653,28 @@ body {
 }
 
 .card-icon-chip--emerald {
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.88), rgba(6, 182, 212, 0.75));
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.9), rgba(45, 212, 191, 0.78));
+}
+
+.card-icon-chip--rose {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.9), rgba(168, 85, 247, 0.8));
+}
+
+.card-icon-chip--amber {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.9), rgba(249, 115, 22, 0.78));
 }
 
 .card-tag {
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  padding: 0.22rem 0.55rem;
+  padding: 0.24rem 0.6rem;
   border-radius: 9999px;
-  color: var(--color-text-muted);
-  background: rgba(148, 163, 214, 0.1);
-  border: 1px solid var(--border-subtle);
+  color: #cbd5f5;
+  background: rgba(148, 163, 214, 0.12);
+  border: 1px solid rgba(186, 204, 255, 0.22);
 }
 
 .card-title {
@@ -636,15 +712,59 @@ body {
 
 .stat-value {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  background: var(--grad-hero-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .stat-label {
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+
+/* Color Harmony Banner */
+.palette-banner {
+  margin-top: 2.25rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.palette-banner-title {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.palette-banner-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.palette-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.palette-swatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: var(--shadow-3d-sm);
 }
 
 /* ==========================================================================
@@ -667,6 +787,11 @@ body {
   to   { transform: rotateX(72deg) rotateZ(360deg); }
 }
 
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: 1fr;
@@ -685,7 +810,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .scene-orb,
   .prism-cube,
-  .prism-ring {
+  .prism-ring,
+  .hero-title,
+  .text-gradient {
     animation: none;
   }
 
