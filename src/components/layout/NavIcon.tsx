@@ -1,5 +1,5 @@
 interface NavIconProps {
-  name: 'dashboard' | 'overview' | 'profile' | 'chevron' | 'menu' | 'close' | 'logout';
+  name: 'dashboard' | 'ideas' | 'overview' | 'profile' | 'chevron' | 'menu' | 'close' | 'logout';
   className?: string;
 }
 
@@ -23,6 +23,25 @@ export function NavIcon({ name, className }: NavIconProps) {
           <rect x="14" y="3" width="7" height="5" rx="2" />
           <rect x="14" y="12" width="7" height="9" rx="2" />
           <rect x="3" y="16" width="7" height="5" rx="2" />
+        </svg>
+      );
+    case 'ideas':
+      return (
+        <svg
+          className={className}
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 18h6" />
+          <path d="M10 22h4" />
+          <path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.1V17h6v-.2c0-.8.3-1.6 1-2.1A7 7 0 0 0 12 2z" />
         </svg>
       );
     case 'overview':

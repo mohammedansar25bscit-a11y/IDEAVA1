@@ -6,6 +6,7 @@ import {
   DashboardPage,
   ForgotPasswordPage,
   HomePage,
+  IdeasPage,
   LoginPage,
   ProfilePage,
   SignupPage,
@@ -21,6 +22,7 @@ const AUTH_TITLES: Record<AuthView, string> = {
 
 const WORKSPACE_TITLES: Record<WorkspaceView, string> = {
   dashboard: `${APP_CONFIG.name} — Dashboard`,
+  ideas: `${APP_CONFIG.name} — Ideas`,
   overview: `${APP_CONFIG.name} — Overview`,
   profile: `${APP_CONFIG.name} — Profile`,
 };
@@ -71,6 +73,8 @@ export default function App() {
     >
       {workspaceView === 'dashboard' ? (
         <DashboardPage user={user} />
+      ) : workspaceView === 'ideas' ? (
+        <IdeasPage user={user} />
       ) : workspaceView === 'profile' ? (
         <ProfilePage user={user} onProfileSync={updateUser} />
       ) : (

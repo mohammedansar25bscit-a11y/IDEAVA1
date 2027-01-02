@@ -1,6 +1,7 @@
 export const ROUTES = {
   home: '/',
   dashboard: '/dashboard',
+  ideas: '/ideas',
   profile: '/profile',
   login: '/login',
   signup: '/signup',
@@ -10,7 +11,7 @@ export const ROUTES = {
 
 export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES];
 
-export type WorkspaceView = 'dashboard' | 'overview' | 'profile';
+export type WorkspaceView = 'dashboard' | 'ideas' | 'overview' | 'profile';
 
 export interface NavItem {
   id: WorkspaceView;
@@ -25,6 +26,12 @@ export const WORKSPACE_NAV_ITEMS: NavItem[] = [
     label: 'Dashboard',
     shortLabel: 'Home',
     description: 'Metrics & activity',
+  },
+  {
+    id: 'ideas',
+    label: 'Ideas',
+    shortLabel: 'Ideas',
+    description: 'Submit & vote',
   },
   {
     id: 'overview',
