@@ -6,9 +6,10 @@ import type { AuthResult, LoginCredentials } from '@/types';
 interface LoginPageProps {
   onLogin: (credentials: LoginCredentials) => Promise<AuthResult>;
   onSwitchToSignup: () => void;
+  onSwitchToForgot: () => void;
 }
 
-export function LoginPage({ onLogin, onSwitchToSignup }: LoginPageProps) {
+export function LoginPage({ onLogin, onSwitchToSignup, onSwitchToForgot }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
@@ -181,6 +182,14 @@ export function LoginPage({ onLogin, onSwitchToSignup }: LoginPageProps) {
                   />
                   <span>Keep me signed in (7 days)</span>
                 </label>
+                <button
+                  type="button"
+                  className="auth-link auth-forgot-link"
+                  onClick={onSwitchToForgot}
+                  disabled={submitting}
+                >
+                  Forgot password?
+                </button>
               </div>
 
               <button

@@ -45,6 +45,7 @@ npm run preview  # Preview the production bundle
 - **Phase 03:** Multi-stop aurora gradient backgrounds, reusable glassmorphism panel utilities, curated vibrant accent palette, and modern typography (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`).
 - **Phase 04:** Professional glassmorphic Login page with email/password validation, Web Crypto PBKDF2-SHA256 hashing, brute-force lockout protection, expiring sessions, and authenticated header controls.
 - **Phase 05:** Signup page with user registration, duplicate email detection, per-field input validation, live password strength meter, and seamless Login/Signup switching.
+- **Phase 06:** Forgot Password and Reset Password flow with expiring SHA-256 hashed 6-digit recovery codes, live password strength validation, lockout clearing, and demo recovery code helper.
 
 ## Demo Login (Client-Side Auth)
 

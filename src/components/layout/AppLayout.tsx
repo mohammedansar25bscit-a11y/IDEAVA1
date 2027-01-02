@@ -63,7 +63,7 @@ export function AppLayout({ user, onLogout, children }: AppLayoutProps) {
             <span className="status-dot" aria-hidden="true" />
             {APP_CONFIG.name} Studio Ready
           </span>
-          <span className="mono-label">Phase 05 — User Registration</span>
+          <span className="mono-label">Phase 06 — Password Recovery</span>
         </div>
       </footer>
     </div>

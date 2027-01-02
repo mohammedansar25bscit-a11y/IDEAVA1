@@ -1159,6 +1159,37 @@ body {
   text-decoration: underline;
 }
 
+.auth-alert--info {
+  color: #bae6fd;
+  background: rgba(34, 211, 238, 0.12);
+  border-color: rgba(34, 211, 238, 0.34);
+}
+
+.auth-alert--success {
+  color: #a7f3d0;
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+.auth-form--spaced {
+  margin-top: 1.1rem;
+}
+
+.auth-reset-code {
+  font-size: 1rem;
+  letter-spacing: 0.24em;
+  color: #e0f2fe;
+}
+
+.auth-forgot-link {
+  font-size: 0.82rem;
+}
+
+.auth-resend {
+  font-size: 0.82rem;
+  align-self: center;
+}
+
 .auth-note {
   margin: 0.85rem 0 0;
   font-size: 0.74rem;
