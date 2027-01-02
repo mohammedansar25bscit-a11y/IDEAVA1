@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { APP_CONFIG } from '@/config/app';
+import { WORKSPACE_NAV_ITEMS, type WorkspaceView } from '@/constants/routes';
 import type { AuthUser } from '@/types';
-
-export type WorkspaceView = 'dashboard' | 'overview';
+import { BottomNav } from './BottomNav';
+import { NavIcon } from './NavIcon';
+import { Sidebar } from './Sidebar';
 
 interface AppLayoutProps {
   user?: AuthUser | null;
@@ -19,7 +21,16 @@ export function AppLayout({
   onLogout,
   children,
 }: AppLayoutProps) {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const currentNav = WORKSPACE_NAV_ITEMS.find((item) => item.id === activeView);
   const userInitial = user?.name.charAt(0).toUpperCase() ?? '';
+
+  function handleNavigate(view: WorkspaceView) {
+    onNavigate?.(view);
+    setMobileMenuOpen(false);
+  }
 
   return (
     <div className="app-shell">
@@ -30,63 +41,77 @@ export function AppLayout({
         <div className="scene-grid" />
       </div>
 
-      <header className="app-header">
-        <div className="app-header-inner glass-panel">
-          <div className="app-brand-group">
-            <span className="app-brand-mark" aria-hidden="true">I</span>
-            <span className="app-brand">{APP_CONFIG.name}</span>
-          </div>
+      <div className={`workspace-frame${sidebarCollapsed ? ' workspace-frame--collapsed' : ''}`}>
+        <Sidebar
+          activeView={activeView}
+          collapsed={sidebarCollapsed}
+          mobileOpen={mobileMenuOpen}
+          user={user}
+          onNavigate={handleNavigate}
+          onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          onLogout={onLogout}
+        />
 
-          <nav className="app-nav" aria-label="Primary navigation">
-            <button
-              type="button"
-              className={`app-nav-pill${activeView === 'dashboard' ? ' app-nav-pill--active' : ''}`}
-              onClick={() => onNavigate?.('dashboard')}
-            >
-              Dashboard
-            </button>
-            <button
-              type="button"
-              className={`app-nav-pill${activeView === 'overview' ? ' app-nav-pill--active' : ''}`}
-              onClick={() => onNavigate?.('overview')}
-            >
-              Overview
-            </button>
-          </nav>
-
-          <div className="app-header-actions">
-            {user ? (
-              <div className="user-pill" title={user.email}>
-                <span className="user-avatar" aria-hidden="true">{userInitial}</span>
-                <span className="user-email mono-label">{user.email}</span>
+        <div className="workspace-content">
+          <header className="app-header">
+            <div className="app-header-inner glass-panel">
+              <div className="app-header-left">
+                <button
+                  type="button"
+                  className="sidebar-icon-btn mobile-menu-btn"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open navigation menu"
+                >
+                  <NavIcon name="menu" />
+                </button>
+                <div className="header-title-group">
+                  <span className="header-kicker mono-label">{APP_CONFIG.name}</span>
+                  <span className="header-page-title">{currentNav?.label ?? 'Workspace'}</span>
+                </div>
               </div>
-            ) : (
-              <span className="app-badge">v{APP_CONFIG.version}</span>
-            )}
-            {onLogout ? (
-              <button
-                type="button"
-                className="btn-3d btn-3d--ghost btn-signout"
-                onClick={onLogout}
-              >
-                Sign out
-              </button>
-            ) : null}
-          </div>
-        </div>
-      </header>
 
-      <main className="app-main">{children}</main>
+              <div className="app-header-actions">
+                {user ? (
+                  <div className="user-pill" title={user.email}>
+                    <span className="user-avatar" aria-hidden="true">{userInitial}</span>
+                    <span className="user-email mono-label">{user.email}</span>
+                  </div>
+                ) : (
+                  <span className="app-badge">v{APP_CONFIG.version}</span>
+                )}
+                {onLogout ? (
+                  <button
+                    type="button"
+                    className="btn-3d btn-3d--ghost btn-signout"
+                    onClick={onLogout}
+                  >
+                    Sign out
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </header>
 
-      <footer className="app-footer">
-        <div className="app-footer-inner glass-panel">
-          <span className="footer-status">
-            <span className="status-dot" aria-hidden="true" />
-            {APP_CONFIG.name} Studio Ready
-          </span>
-          <span className="mono-label">Phase 07 — Interactive Dashboard</span>
+          <main className="app-main">{children}</main>
+
+          <footer className="app-footer">
+            <div className="app-footer-inner glass-panel">
+              <span className="footer-status">
+                <span className="status-dot" aria-hidden="true" />
+                {APP_CONFIG.name} Studio Ready
+              </span>
+              <span className="mono-label">Phase 08 — Responsive Navigation</span>
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
+
+      <BottomNav
+        activeView={activeView}
+        onNavigate={handleNavigate}
+        onOpenMenu={() => setMobileMenuOpen(true)}
+      />
     </div>
   );
 }
