@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/utils';
 
-type CardAccent = 'indigo' | 'cyan' | 'violet' | 'emerald';
+type CardAccent = 'indigo' | 'cyan' | 'violet' | 'emerald' | 'rose' | 'amber';
 
 interface CardProps {
   title: string;
@@ -18,6 +18,8 @@ const ACCENT_CLASS: Record<CardAccent, string> = {
   cyan: 'card-icon-chip--cyan',
   violet: 'card-icon-chip--violet',
   emerald: 'card-icon-chip--emerald',
+  rose: 'card-icon-chip--rose',
+  amber: 'card-icon-chip--amber',
 };
 
 interface TiltState {

@@ -16,7 +16,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       </div>
 
       <header className="app-header">
-        <div className="app-header-inner">
+        <div className="app-header-inner glass-panel">
           <div className="app-brand-group">
             <span className="app-brand-mark" aria-hidden="true">I</span>
             <span className="app-brand">{APP_CONFIG.name}</span>
@@ -35,12 +35,12 @@ export function AppLayout({ children }: AppLayoutProps) {
       <main className="app-main">{children}</main>
 
       <footer className="app-footer">
-        <div className="app-footer-inner">
+        <div className="app-footer-inner glass-panel">
           <span className="footer-status">
             <span className="status-dot" aria-hidden="true" />
             {APP_CONFIG.name} Studio Ready
           </span>
-          <span>Phase 02 — 3D Visual System</span>
+          <span className="mono-label">Phase 03 — Gradients, Glass &amp; Typography</span>
         </div>
       </footer>
     </div>

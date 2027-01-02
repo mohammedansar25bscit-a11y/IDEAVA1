@@ -5,7 +5,7 @@ import type { ModuleSummary } from '@/types';
 interface ShowcaseModule extends ModuleSummary {
   iconLabel: string;
   tag: string;
-  accent: 'indigo' | 'cyan' | 'violet' | 'emerald';
+  accent: 'indigo' | 'cyan' | 'violet' | 'emerald' | 'rose' | 'amber';
 }
 
 const ARCHITECTURE_MODULES: ShowcaseModule[] = [
@@ -31,7 +31,7 @@ const ARCHITECTURE_MODULES: ShowcaseModule[] = [
     description: 'Typed persistence, integration boundaries, and reusable React state hooks.',
     iconLabel: 'SV',
     tag: 'Layer 03',
-    accent: 'violet',
+    accent: 'rose',
   },
   {
     id: 'config',
@@ -39,15 +39,23 @@ const ARCHITECTURE_MODULES: ShowcaseModule[] = [
     description: 'Centralized runtime settings, route contracts, and strict TypeScript models.',
     iconLabel: 'TS',
     tag: 'Layer 04',
-    accent: 'emerald',
+    accent: 'amber',
   },
 ];
 
 const WORKSPACE_METRICS = [
   { value: '60 fps', label: 'Hardware-accelerated CSS 3D' },
-  { value: '0 deps', label: 'Heavy 3D runtime bloat avoided' },
-  { value: 'Strict TS', label: 'Type-safe scalable foundation' },
-  { value: 'Phase 02', label: 'Visual theme complete' },
+  { value: '3 fonts', label: 'Space Grotesk · Jakarta · JetBrains' },
+  { value: '4 stops', label: 'Aurora gradient mesh lighting' },
+  { value: 'Phase 03', label: 'Glassmorphism & typography live' },
+];
+
+const PALETTE_SWATCHES = [
+  { name: 'Indigo Glow', background: 'linear-gradient(135deg, #6366f1, #818cf8)' },
+  { name: 'Violet Aura', background: 'linear-gradient(135deg, #a855f7, #c084fc)' },
+  { name: 'Rose Pulse', background: 'linear-gradient(135deg, #f472b6, #ec4899)' },
+  { name: 'Cyan Mist', background: 'linear-gradient(135deg, #22d3ee, #2dd4bf)' },
+  { name: 'Amber Spark', background: 'linear-gradient(135deg, #fbbf24, #f97316)' },
 ];
 
 export function HomePage() {
@@ -59,8 +67,10 @@ export function HomePage() {
     <section>
       <div className="hero">
         <div>
-          <span className="hero-eyebrow">Spatial Workspace · Phase 02</span>
-          <h1 className="hero-title">Ideas sculpted in three dimensions.</h1>
+          <span className="hero-eyebrow">Spatial Workspace · Phase 03</span>
+          <h1 className="hero-title">
+            Ideas sculpted in <span className="text-gradient">vibrant depth.</span>
+          </h1>
           <p className="hero-subtitle">
             {APP_CONFIG.description} Experience a tactile, depth-driven interface crafted with
             frosted glass surfaces, ambient lighting, and responsive perspective motion.
@@ -117,12 +127,32 @@ export function HomePage() {
 
       <div className="stats-strip" aria-label="Workspace highlights">
         {WORKSPACE_METRICS.map((metric) => (
-          <div key={metric.label} className="stat-tile">
+          <div key={metric.label} className="stat-tile glass-panel">
             <div className="stat-value">{metric.value}</div>
             <div className="stat-label">{metric.label}</div>
           </div>
         ))}
       </div>
+
+      <aside className="palette-banner glass-panel" aria-label="Visual theme palette">
+        <div>
+          <h2 className="palette-banner-title">Aurora Glass Palette</h2>
+          <p className="palette-banner-text">
+            Layered translucency paired with high-contrast modern typography.
+          </p>
+        </div>
+        <div className="palette-swatches">
+          {PALETTE_SWATCHES.map((swatch) => (
+            <span
+              key={swatch.name}
+              className="palette-swatch"
+              style={{ background: swatch.background }}
+              title={swatch.name}
+              aria-label={swatch.name}
+            />
+          ))}
+        </div>
+      </aside>
     </section>
   );
 }
