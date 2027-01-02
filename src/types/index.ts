@@ -156,3 +156,38 @@ export interface CategoryDefinition {
   highlights: string[];
   featured: boolean;
 }
+
+export type ProjectStatus = 'Active' | 'Completed' | 'Planning';
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  due: string;
+  done: boolean;
+}
+
+export interface ProjectGalleryImage {
+  id: string;
+  caption: string;
+  src: string;
+}
+
+export interface ProjectDetail {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: IdeaCategory;
+  status: ProjectStatus;
+  accent: 'indigo' | 'cyan' | 'rose' | 'amber' | 'emerald';
+  lead: string;
+  team: string[];
+  timeline: string;
+  version: string;
+  description: string[];
+  objectives: string[];
+  techStack: string[];
+  metrics: Array<{ label: string; value: string }>;
+  gallery: ProjectGalleryImage[];
+  milestones: ProjectMilestone[];
+  repositoryLabel: string;
+}
