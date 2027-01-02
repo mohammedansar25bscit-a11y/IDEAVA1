@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react';
 import { APP_CONFIG } from '@/config/app';
+import type { AuthUser } from '@/types';
 
 interface AppLayoutProps {
+  user?: AuthUser | null;
+  onLogout?: () => void;
   children: ReactNode;
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ user, onLogout, children }: AppLayoutProps) {
+  const userInitial = user?.name.charAt(0).toUpperCase() ?? '';
+
   return (
     <div className="app-shell">
       <div className="scene-backdrop" aria-hidden="true">
@@ -28,7 +33,25 @@ export function AppLayout({ children }: AppLayoutProps) {
             <span className="app-nav-pill">Architecture</span>
           </nav>
 
-          <span className="app-badge">v{APP_CONFIG.version}</span>
+          <div className="app-header-actions">
+            {user ? (
+              <div className="user-pill" title={user.email}>
+                <span className="user-avatar" aria-hidden="true">{userInitial}</span>
+                <span className="user-email mono-label">{user.email}</span>
+              </div>
+            ) : (
+              <span className="app-badge">v{APP_CONFIG.version}</span>
+            )}
+            {onLogout ? (
+              <button
+                type="button"
+                className="btn-3d btn-3d--ghost btn-signout"
+                onClick={onLogout}
+              >
+                Sign out
+              </button>
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -40,7 +63,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <span className="status-dot" aria-hidden="true" />
             {APP_CONFIG.name} Studio Ready
           </span>
-          <span className="mono-label">Phase 03 — Gradients, Glass &amp; Typography</span>
+          <span className="mono-label">Phase 04 — Email &amp; Password Auth</span>
         </div>
       </footer>
     </div>
