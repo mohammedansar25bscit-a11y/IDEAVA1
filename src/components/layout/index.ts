@@ -1,1 +1,4 @@
-export { AppLayout, type WorkspaceView } from './AppLayout';
+export { AppLayout } from './AppLayout';
+export { Sidebar } from './Sidebar';
+export { BottomNav } from './BottomNav';
+export type { WorkspaceView } from '@/constants/routes';
